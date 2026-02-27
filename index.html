@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Tracking Project · Simuladores</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0A0C0F;
+            background-image: 
+                radial-gradient(rgba(42, 157, 244, 0.08) 1px, transparent 1px),
+                linear-gradient(#0F1217 1px, transparent 1px);
+            background-size: 40px 40px, 100% 40px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: #E0E0E0;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+        }
+
+        /* Fonte para títulos */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700;800&display=swap');
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Glassmorphism e cards */
+        .glass-panel {
+            background: rgba(20, 30, 40, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 255, 255, 0.15);
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 255, 255, 0.1) inset;
+            padding: 2rem;
+        }
+
+        /* Cabeçalho com botão de idioma */
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #00FFFF, #2A9DF4);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            box-shadow: 0 0 20px #2A9DF4;
+        }
+
+        .logo-text h1 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 1.9rem;
+            background: linear-gradient(to right, #FFFFFF, #2A9DF4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text p {
+            font-size: 0.85rem;
+            color: #A0B0C0;
+            letter-spacing: 1px;
+        }
+
+        .lang-toggle {
+            background: rgba(20, 30, 40, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid #2A9DF4;
+            border-radius: 40px;
+            padding: 0.4rem;
+            display: flex;
+            gap: 0.3rem;
+        }
+
+        .lang-btn {
+            background: transparent;
+            border: none;
+            color: #A0B0C0;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .lang-btn.active {
+            background: #2A9DF4;
+            color: #0A0C0F;
+            box-shadow: 0 0 12px #2A9DF4;
+        }
+
+        /* Abas */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(42, 157, 244, 0.2);
+            padding-bottom: 0.2rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: #A0B0C0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 0.8rem 1.8rem;
+            border-radius: 40px 40px 0 0;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.3px;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn.active {
+            color: #00FFFF;
+            background: rgba(42, 157, 244, 0.1);
+            border-bottom: 3px solid #00FFFF;
+            text-shadow: 0 0 8px #00FFFF;
+        }
+
+        /* Conteúdo das abas */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tipografia */
+        h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #FFFFFF 0%, #2A9DF4 80%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-block;
+            letter-spacing: -0.5px;
+            border-left: 5px solid #00FFFF;
+            padding-left: 1rem;
+        }
+
+        h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.4rem;
+            color: #FFFFFF;
+            margin: 1.8rem 0 1rem 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        h3 i {
+            color: #00FFFF;
+            font-size: 1.8rem;
+        }
+
+        p {
+            margin-bottom: 1.2rem;
+            color: #D0D8E0;
+            font-size: 1.05rem;
+        }
+
+        .highlight-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .highlight-list li {
+            background: rgba(0, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 1rem 1.2rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            backdrop-filter: blur(4px);
+        }
+
+        .highlight-list li::before {
+            content: "▹";
+            color: #00FFFF;
+            font-size: 1.3rem;
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .tech-card {
+            background: rgba(0, 255, 255, 0.03);
+            border: 1px solid rgba(42, 157, 244, 0.3);
+            border-radius: 20px;
+            padding: 1.2rem;
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        .tech-card:hover {
+            border-color: #00FFFF;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+        }
+
+        .tech-card .emoji {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .badge {
+            background: #2A9DF4;
+            color: #0A0C0F;
+            font-weight: 600;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-left: 1rem;
+            vertical-align: middle;
+        }
+
+        .youtube-frame {
+            margin: 2rem 0 0 0;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        iframe {
+            width: 100%;
+            height: 450px;
+            border: none;
+            display: block;
+        }
+
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-list li {
+            margin-bottom: 0.8rem;
+            padding-left: 1.8rem;
+            position: relative;
+        }
+
+        .feature-list li::before {
+            content: "⚡";
+            color: #00FFFF;
+            position: absolute;
+            left: 0;
+        }
+
+        hr {
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            margin: 2rem 0;
+        }
+
+        /* Rodapé com links */
+        .project-links {
+            margin-top: 2rem;
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .project-link {
+            color: #A0B0C0;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border-bottom: 1px dashed #2A9DF4;
+        }
+
+        .project-link:hover {
+            color: #00FFFF;
+        }
+
+        .code-badge {
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid #00FFFF;
+            border-radius: 20px;
+            padding: 0.2rem 1rem;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: #00FFFF;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+
+        /* Dicionário invisível para tradução */
+        .dict-holder {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Cabeçalho com botão de idioma (subtexto removido) -->
+        <div class="header-bar">
+            <div class="logo-area">
+                <div class="logo-icon">🎯</div>
+                <div class="logo-text">
+                    <h1 id="logo-facetracking">Face Tracking Project</h1>
+                    <!-- <p> removido conforme solicitado -->
+                </div>
+            </div>
+            <div class="lang-toggle">
+                <button class="lang-btn active" id="btn-pt" onclick="setLanguage('pt')">PT</button>
+                <button class="lang-btn" id="btn-en" onclick="setLanguage('en')">EN</button>
+            </div>
+        </div>
+
+        <!-- Abas -->
+        <div class="tabs">
+            <button class="tab-btn active" id="tab1-btn" onclick="openTab('sobre')">📄 Sobre o Programa / About the Program 📄</button>
+            <button class="tab-btn" id="tab2-btn" onclick="openTab('como-funciona')">⚙️ Como Funciona / How It Works ⚙️</button>
+        </div>
+
+        <!-- CONTEÚDO: ABA SOBRE O PROGRAMA (pt) -->
+        <div id="sobre-pt" class="tab-content active">
+            <div class="glass-panel">
+                <h2 id="sobre-titulo-pt">📄 Sobre o Programa</h2>
+                
+                <p id="p1-pt">Meu ponto de partida foi aprofundar meu domínio de Python aplicado à visão computacional por meio de um projeto prático e completo. Em vez de estudar apenas conceitos isolados, decidi construir uma ferramenta real, com aplicação direta. Como gosto de simuladores de direção e valorizo a imersão dentro do cockpit, escolhi esse contexto para desenvolver um sistema de rastreamento facial capaz de controlar a câmera do jogo em tempo real.</p>
+
+                <p id="p2-pt">Projetos anteriores, como o detector de impedimento no futebol (<strong>OFFside Detector</strong> – <a href="https://jvictorborsatto.github.io/OFFside-Detector/" target="_blank" style="color:#2A9DF4;">link</a>) e o jogo web do dinossauro espacial (<strong>Jetsauro</strong> – <a href="https://jvictorborsatto.github.io/Jetsauro_Web/" target="_blank" style="color:#2A9DF4;">link</a>), consolidaram minha base em lógica e desenvolvimento, mas aqui o foco passou a ser processamento de imagem e integração entre sistemas.</p>
+
+                <!-- Caixa removida e subtítulo removido. Parágrafo agora com formatação normal -->
+                <p id="p3-pt">A primeira versão funcionava movendo o cursor do mouse a partir dos movimentos da cabeça. A webcam capturava o rosto, o algoritmo interpretava os deslocamentos e convertia isso em movimento do cursor, permitindo controlar a câmera de forma indireta. Apesar de funcional, percebi que os simuladores que eu utilizava já eram compatíveis com protocolos específicos de head tracking. Em vez de manter uma solução adaptada via mouse, optei por integrar diretamente com o OpenTrack e utilizar o protocolo FreeTrack, suportado nativamente pelos jogos. Essa decisão tornou o sistema mais estável, reduziu interferências externas e deixou a arquitetura mais consistente.</p>
+
+                <p id="p4-pt">Hoje o programa utiliza o <strong>MediaPipe do Google</strong> para detectar 468 landmarks faciais em tempo real, extrai pontos estratégicos do rosto e converte esses deslocamentos em rotação de câmera. O OpenTrack atua como ponte entre o algoritmo e jogos compatíveis, como Euro Truck Simulator 2 e American Truck Simulator. Mais do que apenas controlar a visão dentro do cockpit, o projeto me permitiu trabalhar com captura de vídeo, normalização geométrica, suavização de sinais, comunicação via UDP e integração com software externo — estruturando uma aplicação completa, do processamento da imagem até a interação final com o jogo.</p>
+
+                <hr>
+
+                <!-- IFRAME DO VIDEO EM BAIXO -->
+                <div class="youtube-frame">
+                    <iframe src="https://www.youtube.com/embed/yA9zO8aY4I0" title="Face Tracking Project - Demonstração" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+
+               
+            </div>
+        </div>
+
+        <!-- CONTEÚDO: ABA SOBRE O PROGRAMA (en) -->
+        <div id="sobre-en" class="tab-content">
+            <div class="glass-panel">
+                <h2 id="sobre-titulo-en">📄 About the Program</h2>
+                
+                <p id="p1-en">My starting point was to deepen my Python skills applied to computer vision through a practical, complete project. Instead of studying isolated concepts, I decided to build a real tool with direct application. Since I enjoy driving simulators and value cockpit immersion, I chose this context to develop a facial tracking system capable of controlling the in-game camera in real time.</p>
+
+                <p id="p2-en">Previous projects, such as the offside detector in soccer (<strong>OFFside Detector</strong> – <a href="https://jvictorborsatto.github.io/OFFside-Detector/" target="_blank" style="color:#2A9DF4;">link</a>) and the space dinosaur web game (<strong>Jetsauro</strong> – <a href="https://jvictorborsatto.github.io/Jetsauro_Web/" target="_blank" style="color:#2A9DF4;">link</a>), consolidated my foundation in logic and development, but here the focus shifted to image processing and system integration.</p>
+
+                <!-- Caixa removida e subtítulo removido -->
+                <p id="p3-en">The first version worked by moving the mouse cursor based on head movements. The webcam captured the face, the algorithm interpreted the displacements and converted them into cursor movement, allowing indirect camera control. Although functional, I realized that the simulators I used were already compatible with specific head-tracking protocols. Instead of maintaining a mouse-based solution, I chose to integrate directly with OpenTrack and use the FreeTrack protocol, natively supported by games. This decision made the system more stable, reduced external interference, and made the architecture more consistent.</p>
+
+                <p id="p4-en">Today the program uses <strong>Google's MediaPipe</strong> to detect 468 facial landmarks in real time, extracts strategic points from the face, and converts these displacements into camera rotation. OpenTrack acts as a bridge between the algorithm and compatible games, such as Euro Truck Simulator 2 and American Truck Simulator. More than just controlling the view inside the cockpit, the project allowed me to work with video capture, geometric normalization, signal smoothing, UDP communication, and integration with external software — building a complete application from image processing to final interaction with the game.</p>
+
+                <hr>
+
+                <div class="youtube-frame">
+                    <iframe src="https://www.youtube.com/embed/yA9zO8aY4I0" title="Face Tracking Project - Demo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTEÚDO: ABA COMO FUNCIONA (pt) -->
+        <div id="como-funciona-pt" class="tab-content">
+            <div class="glass-panel">
+                <h2 id="como-titulo-pt">⚙️ Como Funciona</h2>
+
+                <!-- Transformado em h3 conforme solicitado -->
+                <h3 id="como-p1-pt">🎮 Face Tracking para Simuladores – Controle sua Visão com Movimentos Reais</h3>
+
+                <p id="como-p2-pt">Este projeto é um sistema de rastreamento facial em tempo real, desenvolvido em Python, que transforma os movimentos da cabeça em controle direto da câmera dentro de jogos de simulação.</p>
+
+                <p id="como-p3-pt">Mais do que uma solução para aumentar a imersão, o programa é estruturado como uma aplicação completa de visão computacional: captura de vídeo, processamento geométrico, filtragem de sinal e comunicação via protocolo externo — tudo integrado em tempo real.</p>
+
+                <h3>🧠 Arquitetura e Tecnologias Utilizadas</h3>
+                <p id="como-p4-pt">O sistema foi desenvolvido em Python, utilizando um conjunto de bibliotecas voltadas para processamento de imagem, cálculo numérico e comunicação de rede:</p>
+
+                <div style="background: rgba(0, 255, 255, 0.03); border: 1px solid rgba(0, 255, 255, 0.2); border-radius: 24px; padding: 1.5rem; margin: 1.5rem 0; backdrop-filter: blur(4px);">
+                    <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+                        <div><span class="code-badge">OpenCV (cv2)</span> <span id="tech1-pt">Captura de vídeo e interface visual</span></div>
+                        <div><span class="code-badge">NumPy</span> <span id="tech2-pt">Processamento matemático e normalização</span></div>
+                        <div><span class="code-badge">MediaPipe</span> <span id="tech3-pt">Detecção e rastreamento facial</span></div>
+                        <div><span class="code-badge">Socket (UDP)</span> <span id="tech4-pt">Comunicação em tempo real</span></div>
+                        <div><span class="code-badge">Struct</span> <span id="tech5-pt">Empacotamento binário (protocolo FreeTrack)</span></div>
+                    </div>
+                </div>
+
+                <p id="como-p5-pt">Essa combinação permite que o sistema opere com baixa latência, mantendo estabilidade e desempenho mesmo em execução contínua.</p>
+
+                <h3>🔎 Detecção Facial com MediaPipe</h3>
+                <p id="como-p6-pt">O programa utiliza o <strong>MediaPipe Face Landmarker</strong> do Google para identificar <strong>468 landmarks faciais</strong> em tempo real.</p>
+                <p id="como-p7-pt">Esses 468 pontos formam uma malha tridimensional do rosto, cobrindo: contorno facial, olhos e sobrancelhas, nariz, boca, mandíbula.</p>
+
+                <div class="tech-grid">
+                    <div class="tech-card"><span class="emoji">👃</span> Ponta do nariz<br><small>referência direcional</small></div>
+                    <div class="tech-card"><span class="emoji">👂</span> Orelhas<br><small>largura e centro (Yaw)</small></div>
+                    <div class="tech-card"><span class="emoji">👁️</span> Olhos<br><small>linha média vertical</small></div>
+                    <div class="tech-card"><span class="emoji">🧑</span> Testa + queixo<br><small>altura (Pitch)</small></div>
+                </div>
+
+                <p id="como-p8-pt">Para o cálculo de rotação da cabeça, o sistema utiliza pontos estratégicos:</p>
+                <ul class="feature-list">
+                    <li id="ponto1-pt">Ponta do nariz → referência principal de deslocamento direcional</li>
+                    <li id="ponto2-pt">Orelha esquerda e direita → determinam largura e centro horizontal (base para Yaw)</li>
+                    <li id="ponto3-pt">Olhos esquerdo e direito → definem a linha média vertical de referência</li>
+                    <li id="ponto4-pt">Testa e queixo → permitem estimar a altura da cabeça para normalização do Pitch</li>
+                </ul>
+
+                <p id="como-p9-pt">A partir desses pontos, o algoritmo calcula deslocamentos relativos normalizados e converte em valores angulares (Yaw e Pitch).</p>
+                <p id="como-p10-pt">O processamento inclui: normalização baseada no tamanho da cabeça, aplicação de zonas mortas (dead zones), limites angulares configuráveis, filtro de suavização exponencial (low-pass filter) para reduzir ruído.</p>
+                <p id="como-p11-pt">O resultado é um movimento estável, previsível e otimizado para uso em simuladores de cockpit.</p>
+
+                <h3>🔗 Integração com OpenTrack</h3>
+                <p id="como-p12-pt">Para integração com os jogos, o sistema utiliza o <strong>OpenTrack</strong>.</p>
+                <p id="como-p13-pt">O programa envia os dados de rotação via UDP, empacotados no padrão do protocolo <strong>FreeTrack 2.0 Enhanced</strong>. O OpenTrack recebe essas informações e as repassa ao jogo como se fossem provenientes de um dispositivo dedicado de head tracking.</p>
+                <p id="como-p14-pt">Essa arquitetura garante:</p>
+                <ul class="highlight-list" style="grid-template-columns: repeat(2,1fr);">
+                    <li id="vantagem1-pt">✅ Compatibilidade com múltiplos jogos</li>
+                    <li id="vantagem2-pt">✅ Baixa latência de comunicação</li>
+                    <li id="vantagem3-pt">✅ Ajuste fino de curvas e eixos</li>
+                    <li id="vantagem4-pt">✅ Integração nativa com engines que suportam FreeTrack</li>
+                </ul>
+
+                <h3>🚛 Compatibilidade com Simuladores</h3>
+                <!-- Texto modificado: emojis removidos, título dos jogos inseridos no texto -->
+                <p id="como-p15-pt">O sistema funciona com jogos que aceitam conexão via FreeTrack/OpenTrack, incluindo simuladores amplamente conhecidos como Euro Truck Simulator 2 e American Truck Simulator.</p>
+                <p id="como-p16-pt">Além disso, pode ser compatível com outros simuladores de voo, corrida e direção compatíveis com FreeTrack.</p>
+
+                <h3>⚙️ Recursos Técnicos do Sistema</h3>
+                <ul class="feature-list">
+                    <li id="recurso1-pt">🎯 Yaw com zona morta configurável</li>
+                    <li id="recurso2-pt">📉 Pitch linear com limites ajustáveis</li>
+                    <li id="recurso3-pt">🧩 Filtro de suavização paramétrico</li>
+                    <li id="recurso4-pt">🎛 Calibração dinâmica em tempo real</li>
+                    <li id="recurso5-pt">🔄 Reset rápido de parâmetros</li>
+                    <li id="recurso6-pt">📊 Interface visual para monitoramento dos valores calculados</li>
+                </ul>
+
+                <h3>💡 Benefícios Técnicos</h3>
+                <ul class="highlight-list">
+                    <li id="benef1-pt">Desenvolvido inteiramente em Python</li>
+                    <li id="benef2-pt">Arquitetura modular</li>
+                    <li id="benef3-pt">Comunicação em tempo real via UDP</li>
+                    <li id="benef4-pt">Processamento leve e eficiente</li>
+                    <li id="benef5-pt">Não exige hardware dedicado (apenas webcam comum)</li>
+                </ul>
+
+                <!-- Novo subtítulo h3 "Conclusão" antes do último parágrafo -->
+                <h3>✅ Conclusão</h3>
+                <p id="como-p17-pt">Combinando visão computacional, processamento geométrico e integração via protocolo, o sistema transforma movimentos naturais da cabeça em controle direto de câmera dentro do jogo. O resultado é uma solução leve, tecnicamente consistente e focada em desempenho.</p>
+            </div>
+        </div>
+
+        <!-- CONTEÚDO: ABA COMO FUNCIONA (en) -->
+        <div id="como-funciona-en" class="tab-content">
+            <div class="glass-panel">
+                <h2 id="como-titulo-en">⚙️ How It Works</h2>
+
+                <h3 id="como-p1-en">🎮 Face Tracking for Simulators – Control Your View with Real Head Movements</h3>
+
+                <p id="como-p2-en">This project is a real-time facial tracking system, developed in Python, that transforms head movements into direct camera control inside simulation games.</p>
+
+                <p id="como-p3-en">More than just an immersion solution, the program is structured as a complete computer vision application: video capture, geometric processing, signal filtering, and external protocol communication — all integrated in real time.</p>
+
+                <h3>🧠 Architecture and Technologies</h3>
+                <p id="como-p4-en">The system was developed in Python, using a set of libraries focused on image processing, numerical computation, and network communication:</p>
+
+                <div style="background: rgba(0, 255, 255, 0.03); border: 1px solid rgba(0, 255, 255, 0.2); border-radius: 24px; padding: 1.5rem; margin: 1.5rem 0; backdrop-filter: blur(4px);">
+                    <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+                        <div><span class="code-badge">OpenCV (cv2)</span> <span id="tech1-en">Video capture and visual interface</span></div>
+                        <div><span class="code-badge">NumPy</span> <span id="tech2-en">Mathematical processing and normalization</span></div>
+                        <div><span class="code-badge">MediaPipe</span> <span id="tech3-en">Face detection and tracking</span></div>
+                        <div><span class="code-badge">Socket (UDP)</span> <span id="tech4-en">Real-time communication</span></div>
+                        <div><span class="code-badge">Struct</span> <span id="tech5-en">Binary packaging (FreeTrack protocol)</span></div>
+                    </div>
+                </div>
+
+                <p id="como-p5-en">This combination allows the system to operate with low latency, maintaining stability and performance even under continuous execution.</p>
+
+                <h3>🔎 Face Detection with MediaPipe</h3>
+                <p id="como-p6-en">The program uses Google's <strong>MediaPipe Face Landmarker</strong> to identify <strong>468 facial landmarks</strong> in real time.</p>
+                <p id="como-p7-en">These 468 points form a 3D mesh of the face, covering: facial contour, eyes and eyebrows, nose, mouth, jaw.</p>
+
+                <div class="tech-grid">
+                    <div class="tech-card"><span class="emoji">👃</span> Nose tip<br><small>directional reference</small></div>
+                    <div class="tech-card"><span class="emoji">👂</span> Ears<br><small>width & center (Yaw)</small></div>
+                    <div class="tech-card"><span class="emoji">👁️</span> Eyes<br><small>vertical midline</small></div>
+                    <div class="tech-card"><span class="emoji">🧑</span> Forehead + chin<br><small>height (Pitch)</small></div>
+                </div>
+
+                <p id="como-p8-en">For head rotation calculation, the system uses strategic points:</p>
+                <ul class="feature-list">
+                    <li id="ponto1-en">Nose tip → main directional displacement reference</li>
+                    <li id="ponto2-en">Left and right ears → determine width and horizontal center (Yaw basis)</li>
+                    <li id="ponto3-en">Left and right eyes → define the vertical reference midline</li>
+                    <li id="ponto4-en">Forehead and chin → estimate head height for Pitch normalization</li>
+                </ul>
+
+                <p id="como-p9-en">From these points, the algorithm calculates normalized relative displacements and converts them into angular values (Yaw and Pitch).</p>
+                <p id="como-p10-en">Processing includes: head-size normalization, dead zones, configurable angular limits, exponential smoothing filter (low-pass) to reduce noise.</p>
+                <p id="como-p11-en">The result is stable, predictable movement optimized for cockpit simulators.</p>
+
+                <h3>🔗 OpenTrack Integration</h3>
+                <p id="como-p12-en">For game integration, the system uses <strong>OpenTrack</strong>.</p>
+                <p id="como-p13-en">The program sends rotation data via UDP, packaged in the <strong>FreeTrack 2.0 Enhanced</strong> protocol standard. OpenTrack receives this information and forwards it to the game as if it came from a dedicated head-tracking device.</p>
+                <p id="como-p14-en">This architecture ensures:</p>
+                <ul class="highlight-list" style="grid-template-columns: repeat(2,1fr);">
+                    <li id="vantagem1-en">✅ Compatibility with multiple games</li>
+                    <li id="vantagem2-en">✅ Low latency communication</li>
+                    <li id="vantagem3-en">✅ Fine adjustment of curves and axes</li>
+                    <li id="vantagem4-en">✅ Native integration with FreeTrack-compatible engines</li>
+                </ul>
+
+                <h3>🚛 Simulator Compatibility</h3>
+                <p id="como-p15-en">The system works with games that accept FreeTrack/OpenTrack connections, including widely known simulators such as Euro Truck Simulator 2 and American Truck Simulator.</p>
+                <p id="como-p16-en">Additionally, it may be compatible with other flight, racing, and driving simulators that support FreeTrack.</p>
+
+                <h3>⚙️ Technical Features</h3>
+                <ul class="feature-list">
+                    <li id="recurso1-en">🎯 Configurable Yaw dead zone</li>
+                    <li id="recurso2-en">📉 Linear Pitch with adjustable limits</li>
+                    <li id="recurso3-en">🧩 Parametric smoothing filter</li>
+                    <li id="recurso4-en">🎛 Real-time dynamic calibration</li>
+                    <li id="recurso5-en">🔄 Quick parameter reset</li>
+                    <li id="recurso6-en">📊 Visual interface for monitoring calculated values</li>
+                </ul>
+
+                <h3>💡 Technical Benefits</h3>
+                <ul class="highlight-list">
+                    <li id="benef1-en">Developed entirely in Python</li>
+                    <li id="benef2-en">Modular architecture</li>
+                    <li id="benef3-en">Real-time UDP communication</li>
+                    <li id="benef4-en">Lightweight and efficient processing</li>
+                    <li id="benef5-en">No dedicated hardware required (only common webcam)</li>
+                </ul>
+
+                <h3>✅ Conclusion</h3>
+                <p id="como-p17-en">Combining computer vision, geometric processing, and protocol integration, the system transforms natural head movements into direct camera control inside the game. The result is a lightweight, technically consistent, performance-focused solution.</p>
+            </div>
+        </div>
+
+        <!-- Rodapé com links (link do GitHub removido) -->
+        <div class="project-links">
+            <span style="color:#2A9DF4;">2026 - João Victor Basolli Borsatto</span>
+        </div>
+    </div>
+
+    <!-- Dicionário de tradução embutido (ajustado para refletir as mudanças) -->
+    <div class="dict-holder" id="dict">
+        {
+            "pt": {
+                "logo-facetracking": "Face Tracking Project",
+                "sobre-titulo": "📄 Sobre o Programa",
+                "p1": "Meu ponto de partida foi aprofundar meu domínio de Python aplicado à visão computacional por meio de um projeto prático e completo. Em vez de estudar apenas conceitos isolados, decidi construir uma ferramenta real, com aplicação direta. Como gosto de simuladores de direção e valorizo a imersão dentro do cockpit, escolhi esse contexto para desenvolver um sistema de rastreamento facial capaz de controlar a câmera do jogo em tempo real.",
+                "p2": "Projetos anteriores, como o detector de impedimento no futebol (OFFside Detector – link) e o jogo web do dinossauro espacial (Jetsauro – link), consolidaram minha base em lógica e desenvolvimento, mas aqui o foco passou a ser processamento de imagem e integração entre sistemas.",
+                "p3": "A primeira versão funcionava movendo o cursor do mouse a partir dos movimentos da cabeça. A webcam capturava o rosto, o algoritmo interpretava os deslocamentos e convertia isso em movimento do cursor, permitindo controlar a câmera de forma indireta. Apesar de funcional, percebi que os simuladores que eu utilizava já eram compatíveis com protocolos específicos de head tracking. Em vez de manter uma solução adaptada via mouse, optei por integrar diretamente com o OpenTrack e utilizar o protocolo FreeTrack, suportado nativamente pelos jogos. Essa decisão tornou o sistema mais estável, reduziu interferências externas e deixou a arquitetura mais consistente.",
+                "p4": "Hoje o programa utiliza o MediaPipe do Google para detectar 468 landmarks faciais em tempo real, extrai pontos estratégicos do rosto e converte esses deslocamentos em rotação de câmera. O OpenTrack atua como ponte entre o algoritmo e jogos compatíveis, como Euro Truck Simulator 2 e American Truck Simulator. Mais do que apenas controlar a visão dentro do cockpit, o projeto me permitiu trabalhar com captura de vídeo, normalização geométrica, suavização de sinais, comunicação via UDP e integração com software externo — estruturando uma aplicação completa, do processamento da imagem até a interação final com o jogo.",
+                "como-titulo": "⚙️ Como Funciona",
+                "como-p1": "🎮 Face Tracking para Simuladores – Controle sua Visão com Movimentos Reais",
+                "como-p2": "Este projeto é um sistema de rastreamento facial em tempo real, desenvolvido em Python, que transforma os movimentos da cabeça em controle direto da câmera dentro de jogos de simulação.",
+                "como-p3": "Mais do que uma solução para aumentar a imersão, o programa é estruturado como uma aplicação completa de visão computacional: captura de vídeo, processamento geométrico, filtragem de sinal e comunicação via protocolo externo — tudo integrado em tempo real.",
+                "como-p4": "O sistema foi desenvolvido em Python, utilizando um conjunto de bibliotecas voltadas para processamento de imagem, cálculo numérico e comunicação de rede:",
+                "como-p5": "Essa combinação permite que o sistema opere com baixa latência, mantendo estabilidade e desempenho mesmo em execução contínua.",
+                "como-p6": "O programa utiliza o MediaPipe Face Landmarker do Google para identificar 468 landmarks faciais em tempo real.",
+                "como-p7": "Esses 468 pontos formam uma malha tridimensional do rosto, cobrindo: contorno facial, olhos e sobrancelhas, nariz, boca, mandíbula.",
+                "como-p8": "Para o cálculo de rotação da cabeça, o sistema utiliza pontos estratégicos:",
+                "como-p9": "A partir desses pontos, o algoritmo calcula deslocamentos relativos normalizados e converte em valores angulares (Yaw e Pitch).",
+                "como-p10": "O processamento inclui: normalização baseada no tamanho da cabeça, aplicação de zonas mortas (dead zones), limites angulares configuráveis, filtro de suavização exponencial (low-pass filter) para reduzir ruído.",
+                "como-p11": "O resultado é um movimento estável, previsível e otimizado para uso em simuladores de cockpit.",
+                "como-p12": "Para integração com os jogos, o sistema utiliza o OpenTrack.",
+                "como-p13": "O programa envia os dados de rotação via UDP, empacotados no padrão do protocolo FreeTrack 2.0 Enhanced. O OpenTrack recebe essas informações e as repassa ao jogo como se fossem provenientes de um dispositivo dedicado de head tracking.",
+                "como-p14": "Essa arquitetura garante:",
+                "como-p15": "O sistema funciona com jogos que aceitam conexão via FreeTrack/OpenTrack, incluindo simuladores amplamente conhecidos como Euro Truck Simulator 2 e American Truck Simulator.",
+                "como-p16": "Além disso, pode ser compatível com outros simuladores de voo, corrida e direção compatíveis com FreeTrack.",
+                "como-p17": "Combinando visão computacional, processamento geométrico e integração via protocolo, o sistema transforma movimentos naturais da cabeça em controle direto de câmera dentro do jogo. O resultado é uma solução leve, tecnicamente consistente e focada em desempenho.",
+                "tech1": "Captura de vídeo e interface visual",
+                "tech2": "Processamento matemático e normalização",
+                "tech3": "Detecção e rastreamento facial",
+                "tech4": "Comunicação em tempo real",
+                "tech5": "Empacotamento binário (protocolo FreeTrack)",
+                "ponto1": "Ponta do nariz → referência principal de deslocamento direcional",
+                "ponto2": "Orelha esquerda e direita → determinam largura e centro horizontal (base para Yaw)",
+                "ponto3": "Olhos esquerdo e direito → definem a linha média vertical de referência",
+                "ponto4": "Testa e queixo → permitem estimar a altura da cabeça para normalização do Pitch",
+                "vantagem1": "✅ Compatibilidade com múltiplos jogos",
+                "vantagem2": "✅ Baixa latência de comunicação",
+                "vantagem3": "✅ Ajuste fino de curvas e eixos",
+                "vantagem4": "✅ Integração nativa com engines que suportam FreeTrack",
+                "recurso1": "🎯 Yaw com zona morta configurável",
+                "recurso2": "📉 Pitch linear com limites ajustáveis",
+                "recurso3": "🧩 Filtro de suavização paramétrico",
+                "recurso4": "🎛 Calibração dinâmica em tempo real",
+                "recurso5": "🔄 Reset rápido de parâmetros",
+                "recurso6": "📊 Interface visual para monitoramento dos valores calculados",
+                "benef1": "Desenvolvido inteiramente em Python",
+                "benef2": "Arquitetura modular",
+                "benef3": "Comunicação em tempo real via UDP",
+                "benef4": "Processamento leve e eficiente",
+                "benef5": "Não exige hardware dedicado (apenas webcam comum)"
+            },
+            "en": {
+                "logo-facetracking": "Face Tracking Project",
+                "sobre-titulo": "📄 About the Program",
+                "p1": "My starting point was to deepen my Python skills applied to computer vision through a practical, complete project. Instead of studying isolated concepts, I decided to build a real tool with direct application. Since I enjoy driving simulators and value cockpit immersion, I chose this context to develop a facial tracking system capable of controlling the in-game camera in real time.",
+                "p2": "Previous projects, such as the offside detector in soccer (OFFside Detector – link) and the space dinosaur web game (Jetsauro – link), consolidated my foundation in logic and development, but here the focus shifted to image processing and system integration.",
+                "p3": "The first version worked by moving the mouse cursor based on head movements. The webcam captured the face, the algorithm interpreted the displacements and converted them into cursor movement, allowing indirect camera control. Although functional, I realized that the simulators I used were already compatible with specific head-tracking protocols. Instead of maintaining a mouse-based solution, I chose to integrate directly with OpenTrack and use the FreeTrack protocol, natively supported by games. This decision made the system more stable, reduced external interference, and made the architecture more consistent.",
+                "p4": "Today the program uses Google's MediaPipe to detect 468 facial landmarks in real time, extracts strategic points from the face, and converts these displacements into camera rotation. OpenTrack acts as a bridge between the algorithm and compatible games, such as Euro Truck Simulator 2 and American Truck Simulator. More than just controlling the view inside the cockpit, the project allowed me to work with video capture, geometric normalization, signal smoothing, UDP communication, and integration with external software — building a complete application from image processing to final interaction with the game.",
+                "como-titulo": "⚙️ How It Works",
+                "como-p1": "🎮 Face Tracking for Simulators – Control Your View with Real Head Movements",
+                "como-p2": "This project is a real-time facial tracking system, developed in Python, that transforms head movements into direct camera control inside simulation games.",
+                "como-p3": "More than just an immersion solution, the program is structured as a complete computer vision application: video capture, geometric processing, signal filtering, and external protocol communication — all integrated in real time.",
+                "como-p4": "The system was developed in Python, using a set of libraries focused on image processing, numerical computation, and network communication:",
+                "como-p5": "This combination allows the system to operate with low latency, maintaining stability and performance even under continuous execution.",
+                "como-p6": "The program uses Google's MediaPipe Face Landmarker to identify 468 facial landmarks in real time.",
+                "como-p7": "These 468 points form a 3D mesh of the face, covering: facial contour, eyes and eyebrows, nose, mouth, jaw.",
+                "como-p8": "For head rotation calculation, the system uses strategic points:",
+                "como-p9": "From these points, the algorithm calculates normalized relative displacements and converts them into angular values (Yaw and Pitch).",
+                "como-p10": "Processing includes: head-size normalization, dead zones, configurable angular limits, exponential smoothing filter (low-pass) to reduce noise.",
+                "como-p11": "The result is stable, predictable movement optimized for cockpit simulators.",
+                "como-p12": "For game integration, the system uses OpenTrack.",
+                "como-p13": "The program sends rotation data via UDP, packaged in the FreeTrack 2.0 Enhanced protocol standard. OpenTrack receives this information and forwards it to the game as if it came from a dedicated head-tracking device.",
+                "como-p14": "This architecture ensures:",
+                "como-p15": "The system works with games that accept FreeTrack/OpenTrack connections, including widely known simulators such as Euro Truck Simulator 2 and American Truck Simulator.",
+                "como-p16": "Additionally, it may be compatible with other flight, racing, and driving simulators that support FreeTrack.",
+                "como-p17": "Combining computer vision, geometric processing, and protocol integration, the system transforms natural head movements into direct camera control inside the game. The result is a lightweight, technically consistent, performance-focused solution — ideal for those seeking greater immersion in compatible simulators.",
+                "tech1": "Video capture and visual interface",
+                "tech2": "Mathematical processing and normalization",
+                "tech3": "Face detection and tracking",
+                "tech4": "Real-time communication",
+                "tech5": "Binary packaging (FreeTrack protocol)",
+                "ponto1": "Nose tip → main directional displacement reference",
+                "ponto2": "Left and right ears → determine width and horizontal center (Yaw basis)",
+                "ponto3": "Left and right eyes → define the vertical reference midline",
+                "ponto4": "Forehead and chin → estimate head height for Pitch normalization",
+                "vantagem1": "✅ Compatibility with multiple games",
+                "vantagem2": "✅ Low latency communication",
+                "vantagem3": "✅ Fine adjustment of curves and axes",
+                "vantagem4": "✅ Native integration with FreeTrack-compatible engines",
+                "recurso1": "🎯 Configurable Yaw dead zone",
+                "recurso2": "📉 Linear Pitch with adjustable limits",
+                "recurso3": "🧩 Parametric smoothing filter",
+                "recurso4": "🎛 Real-time dynamic calibration",
+                "recurso5": "🔄 Quick parameter reset",
+                "recurso6": "📊 Visual interface for monitoring calculated values",
+                "benef1": "Developed entirely in Python",
+                "benef2": "Modular architecture",
+                "benef3": "Real-time UDP communication",
+                "benef4": "Lightweight and efficient processing",
+                "benef5": "No dedicated hardware required (only common webcam)"
+            }
+        }
+    </div>
+
+    <script>
+        // Controle de abas
+        function openTab(tabName) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(c => c.classList.remove('active'));
+            
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            tabBtns.forEach(b => b.classList.remove('active'));
+            
+            const currentLang = document.querySelector('.lang-btn.active').innerText === 'PT' ? 'pt' : 'en';
+            document.getElementById(tabName + '-' + currentLang).classList.add('active');
+            
+            if (tabName === 'sobre') {
+                document.getElementById('tab1-btn').classList.add('active');
+            } else {
+                document.getElementById('tab2-btn').classList.add('active');
+            }
+        }
+
+        // Sistema de tradução
+        function setLanguage(lang) {
+            document.getElementById('btn-pt').classList.toggle('active', lang === 'pt');
+            document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+            const dict = JSON.parse(document.getElementById('dict').innerText);
+            const texts = dict[lang];
+
+            document.getElementById('logo-facetracking').innerText = texts['logo-facetracking'];
+            
+            // Atualiza textos da aba "sobre"
+            if (lang === 'pt') {
+                document.getElementById('sobre-titulo-pt').innerText = texts['sobre-titulo'];
+                document.getElementById('p1-pt').innerText = texts['p1'];
+                document.getElementById('p2-pt').innerHTML = texts['p2'].replace('OFFside Detector – link', 'OFFside Detector – <a href="https://jvictorborsatto.github.io/OFFside-Detector/" target="_blank" style="color:#2A9DF4;">link</a>').replace('Jetsauro – link', 'Jetsauro – <a href="https://jvictorborsatto.github.io/Jetsauro_Web/" target="_blank" style="color:#2A9DF4;">link</a>');
+                document.getElementById('p3-pt').innerText = texts['p3'];
+                document.getElementById('p4-pt').innerText = texts['p4'];
+            } else {
+                document.getElementById('sobre-titulo-en').innerText = texts['sobre-titulo'];
+                document.getElementById('p1-en').innerText = texts['p1'];
+                document.getElementById('p2-en').innerHTML = texts['p2'].replace('OFFside Detector – link', 'OFFside Detector – <a href="https://jvictorborsatto.github.io/OFFside-Detector/" target="_blank" style="color:#2A9DF4;">link</a>').replace('Jetsauro – link', 'Jetsauro – <a href="https://jvictorborsatto.github.io/Jetsauro_Web/" target="_blank" style="color:#2A9DF4;">link</a>');
+                document.getElementById('p3-en').innerText = texts['p3'];
+                document.getElementById('p4-en').innerText = texts['p4'];
+            }
+
+            // Atualiza textos da aba "como funciona"
+            if (lang === 'pt') {
+                document.getElementById('como-titulo-pt').innerText = texts['como-titulo'];
+                document.getElementById('como-p1-pt').innerText = texts['como-p1']; // agora é h3, só texto
+                document.getElementById('como-p2-pt').innerText = texts['como-p2'];
+                document.getElementById('como-p3-pt').innerText = texts['como-p3'];
+                document.getElementById('como-p4-pt').innerText = texts['como-p4'];
+                document.getElementById('como-p5-pt').innerText = texts['como-p5'];
+                document.getElementById('como-p6-pt').innerText = texts['como-p6'];
+                document.getElementById('como-p7-pt').innerText = texts['como-p7'];
+                document.getElementById('como-p8-pt').innerText = texts['como-p8'];
+                document.getElementById('como-p9-pt').innerText = texts['como-p9'];
+                document.getElementById('como-p10-pt').innerText = texts['como-p10'];
+                document.getElementById('como-p11-pt').innerText = texts['como-p11'];
+                document.getElementById('como-p12-pt').innerText = texts['como-p12'];
+                document.getElementById('como-p13-pt').innerText = texts['como-p13'];
+                document.getElementById('como-p14-pt').innerText = texts['como-p14'];
+                document.getElementById('como-p15-pt').innerText = texts['como-p15'];
+                document.getElementById('como-p16-pt').innerText = texts['como-p16'];
+                document.getElementById('como-p17-pt').innerText = texts['como-p17'];
+                
+                document.getElementById('tech1-pt').innerText = texts['tech1'];
+                document.getElementById('tech2-pt').innerText = texts['tech2'];
+                document.getElementById('tech3-pt').innerText = texts['tech3'];
+                document.getElementById('tech4-pt').innerText = texts['tech4'];
+                document.getElementById('tech5-pt').innerText = texts['tech5'];
+                
+                document.getElementById('ponto1-pt').innerText = texts['ponto1'];
+                document.getElementById('ponto2-pt').innerText = texts['ponto2'];
+                document.getElementById('ponto3-pt').innerText = texts['ponto3'];
+                document.getElementById('ponto4-pt').innerText = texts['ponto4'];
+                
+                document.getElementById('vantagem1-pt').innerText = texts['vantagem1'];
+                document.getElementById('vantagem2-pt').innerText = texts['vantagem2'];
+                document.getElementById('vantagem3-pt').innerText = texts['vantagem3'];
+                document.getElementById('vantagem4-pt').innerText = texts['vantagem4'];
+                
+                document.getElementById('recurso1-pt').innerText = texts['recurso1'];
+                document.getElementById('recurso2-pt').innerText = texts['recurso2'];
+                document.getElementById('recurso3-pt').innerText = texts['recurso3'];
+                document.getElementById('recurso4-pt').innerText = texts['recurso4'];
+                document.getElementById('recurso5-pt').innerText = texts['recurso5'];
+                document.getElementById('recurso6-pt').innerText = texts['recurso6'];
+                
+                document.getElementById('benef1-pt').innerText = texts['benef1'];
+                document.getElementById('benef2-pt').innerText = texts['benef2'];
+                document.getElementById('benef3-pt').innerText = texts['benef3'];
+                document.getElementById('benef4-pt').innerText = texts['benef4'];
+                document.getElementById('benef5-pt').innerText = texts['benef5'];
+            } else {
+                document.getElementById('como-titulo-en').innerText = texts['como-titulo'];
+                document.getElementById('como-p1-en').innerText = texts['como-p1'];
+                document.getElementById('como-p2-en').innerText = texts['como-p2'];
+                document.getElementById('como-p3-en').innerText = texts['como-p3'];
+                document.getElementById('como-p4-en').innerText = texts['como-p4'];
+                document.getElementById('como-p5-en').innerText = texts['como-p5'];
+                document.getElementById('como-p6-en').innerText = texts['como-p6'];
+                document.getElementById('como-p7-en').innerText = texts['como-p7'];
+                document.getElementById('como-p8-en').innerText = texts['como-p8'];
+                document.getElementById('como-p9-en').innerText = texts['como-p9'];
+                document.getElementById('como-p10-en').innerText = texts['como-p10'];
+                document.getElementById('como-p11-en').innerText = texts['como-p11'];
+                document.getElementById('como-p12-en').innerText = texts['como-p12'];
+                document.getElementById('como-p13-en').innerText = texts['como-p13'];
+                document.getElementById('como-p14-en').innerText = texts['como-p14'];
+                document.getElementById('como-p15-en').innerText = texts['como-p15'];
+                document.getElementById('como-p16-en').innerText = texts['como-p16'];
+                document.getElementById('como-p17-en').innerText = texts['como-p17'];
+                
+                document.getElementById('tech1-en').innerText = texts['tech1'];
+                document.getElementById('tech2-en').innerText = texts['tech2'];
+                document.getElementById('tech3-en').innerText = texts['tech3'];
+                document.getElementById('tech4-en').innerText = texts['tech4'];
+                document.getElementById('tech5-en').innerText = texts['tech5'];
+                
+                document.getElementById('ponto1-en').innerText = texts['ponto1'];
+                document.getElementById('ponto2-en').innerText = texts['ponto2'];
+                document.getElementById('ponto3-en').innerText = texts['ponto3'];
+                document.getElementById('ponto4-en').innerText = texts['ponto4'];
+                
+                document.getElementById('vantagem1-en').innerText = texts['vantagem1'];
+                document.getElementById('vantagem2-en').innerText = texts['vantagem2'];
+                document.getElementById('vantagem3-en').innerText = texts['vantagem3'];
+                document.getElementById('vantagem4-en').innerText = texts['vantagem4'];
+                
+                document.getElementById('recurso1-en').innerText = texts['recurso1'];
+                document.getElementById('recurso2-en').innerText = texts['recurso2'];
+                document.getElementById('recurso3-en').innerText = texts['recurso3'];
+                document.getElementById('recurso4-en').innerText = texts['recurso4'];
+                document.getElementById('recurso5-en').innerText = texts['recurso5'];
+                document.getElementById('recurso6-en').innerText = texts['recurso6'];
+                
+                document.getElementById('benef1-en').innerText = texts['benef1'];
+                document.getElementById('benef2-en').innerText = texts['benef2'];
+                document.getElementById('benef3-en').innerText = texts['benef3'];
+                document.getElementById('benef4-en').innerText = texts['benef4'];
+                document.getElementById('benef5-en').innerText = texts['benef5'];
+            }
+
+            const activeTab = document.querySelector('.tab-btn.active').innerText;
+            const tabType = (activeTab.includes('Sobre') || activeTab.includes('About')) ? 'sobre' : 'como-funciona';
+            
+            document.getElementById('sobre-pt').classList.toggle('active', lang === 'pt' && tabType === 'sobre');
+            document.getElementById('sobre-en').classList.toggle('active', lang === 'en' && tabType === 'sobre');
+            document.getElementById('como-funciona-pt').classList.toggle('active', lang === 'pt' && tabType === 'como-funciona');
+            document.getElementById('como-funciona-en').classList.toggle('active', lang === 'en' && tabType === 'como-funciona');
+        }
+
+        window.onload = function() {
+            setLanguage('pt');
+            openTab('sobre');
+        };
+    </script>
+</body>
+</html>
